@@ -1,0 +1,205 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simon says game</title>
+    <style>
+        body {
+            background-color: #f0f8ff;
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .headings {
+            font-size: 2.5rem;
+            color: #333;
+            margin: 1rem;
+            font-weight: bold;
+        }
+
+        .headings b {
+            color: #ff4500;
+        }
+
+        .box {
+            width: 150px;
+            height: 150px;
+            border-radius: 15px;
+            border: solid 5px #333;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin: 1rem;
+        }
+
+        .box:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .box:active {
+            transform: scale(0.95);
+        }
+
+        .part1, .part2 {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .red {
+            background: linear-gradient(135deg, #ff5e62, #ff9966);
+        }
+
+        .yellow {
+            background: linear-gradient(135deg, #f4e03d, #ffec7f);
+        }
+
+        .green {
+            background: linear-gradient(135deg, #1d8a56, #5ba83f);
+        }
+
+        .purple {
+            background: linear-gradient(135deg, #a724a3, #b85cb5);
+        }
+
+        .flash, .userFlash {
+            animation: flashEffect 0.5s ease-in-out;
+        }
+
+        @keyframes flashEffect {
+            0% {
+                background-color: #ffffff;
+                transform: scale(1);
+                box-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+            }
+            50% {
+                background-color: rgba(255, 255, 255, 0.6);
+                transform: scale(1.1);
+                box-shadow: 0 0 30px rgba(255, 255, 255, 1);
+            }
+            100% {
+                background-color: #ffffff;
+                transform: scale(1);
+                box-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+            }
+        }
+
+        .game-over {
+            color: #d32f2f;
+            font-size: 1.5rem;
+        }
+
+        .game-over b {
+            color: #ff4500;
+        }
+    </style>
+</head>
+<body>
+    <h1 class="headings">Simon Says Game</h1>
+    <h2 class="headings" id="game-status">Press any key to start</h2>
+    
+    <div class="part1">
+        <div class="box red" id="red"></div>
+        <div class="box yellow" id="yellow"></div>
+    </div>
+    <div class="part2">
+        <div class="box green" id="green"></div>
+        <div class="box purple" id="purple"></div>
+    </div>
+
+    <script>
+        let gameSeq = [];
+        let userSeq = [];
+        let btns = ["red", "yellow", "purple", "green"];
+
+        let started = false;
+        let level = 0;
+        let maxLevel = 0;
+        let gameStatus = document.getElementById("game-status");
+        let body = document.querySelector("body");
+
+        document.addEventListener("keypress", function () {
+            if (!started) {
+                started = true;
+                levelUp();
+            }
+        });
+
+        function gameFlash(btn) {
+            btn.classList.add("flash");
+            setTimeout(function () {
+                btn.classList.remove("flash");
+            }, 500);
+        }
+
+        function userFlash(btn) {
+            btn.classList.add("userFlash");
+            setTimeout(function () {
+                btn.classList.remove("userFlash");
+            }, 500);
+        }
+
+        function levelUp() {
+            userSeq = [];
+            level++;
+            gameStatus.innerHTML = `Level ${level}`;
+
+            let randInd = Math.floor(Math.random() * 4);
+            let randColor = btns[randInd];
+            let randBtn = document.getElementById(randColor);
+
+            gameSeq.push(randColor);
+            gameFlash(randBtn);
+        }
+
+        function checker(idx) {
+            if (userSeq[idx] === gameSeq[idx]) {
+                if (userSeq.length === gameSeq.length) {
+                    setTimeout(levelUp, 1000);
+                }
+            } else {
+                if (maxLevel < level) {
+                    maxLevel = level;
+                }
+                gameStatus.innerHTML = `Game Over! Your score was <b>${level - 1}</b><br>Highest Score: <b>${maxLevel - 1}</b><br>Press any key to start`;
+                body.style.backgroundColor = "red";
+                setTimeout(function () {
+                    body.style.backgroundColor = "#f0f8ff";
+                }, 250);
+                reset();
+            }
+        }
+
+        function btnPress() {
+            let btn = this;
+            userFlash(btn);
+
+            let userColor = btn.getAttribute("id");
+            userSeq.push(userColor);
+
+            checker(userSeq.length - 1);
+        }
+
+        let allBtns = document.querySelectorAll(".box");
+        for (let btn of allBtns) {
+            btn.addEventListener("click", btnPress);
+        }
+
+        function reset() {
+            started = false;
+            gameSeq = [];
+            userSeq = [];
+            level = 0;
+        }
+    </script>
+</body>
+</html>
